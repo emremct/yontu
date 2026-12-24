@@ -1,0 +1,3 @@
+#!/bin/bash
+# side by side: tools/shot.sh out.jpg a.png b.png ...
+o=$1; shift; n=$#; a=(); for f in "$@"; do a+=(-i "$f"); done; ffmpeg -v error -y "${a[@]}" -filter_complex "hstack=inputs=$n" -q:v 3 "$o"

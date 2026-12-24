@@ -1,0 +1,6 @@
+node_modules
+dist
+art/cache
+__pycache__
+.DS_Store
+._*
