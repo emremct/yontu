@@ -82,7 +82,7 @@ M=dict(head=bl.mat('head',(.64,.36,.27),.5),skin=bl.mat('skin',(.60,.32,.235),.5
 O=[]
 # head
 W=lambda p: head.warp(p)*HS
-v=head.build(.0011); p,f=head.clean_mesh(*v.mesh()); q,F_=dec(p,f,27000); o=rigged('head',W(q)+HEAD,F_,'head',M['head'],uv=head.uvof(q))
+v=head.build(.0011); p,f=head.clean_mesh(*v.mesh()); q,F_=dec(p,f,33000); o=rigged('head',W(q)+HEAD,F_,'head',M['head'],uv=head.uvof(q))
 ul=o.data.uv_layers[0].data
 for a in o.data.polygons:   # no seam at the back of the head
     u=[ul[i].uv[0] for i in a.loop_indices]
@@ -91,7 +91,7 @@ for a in o.data.polygons:   # no seam at the back of the head
             if ul[i].uv[0]<.5: ul[i].uv[0]+=1
 o.shape_key_add(name='Basis'); O.append(o)
 for k,fn in(('smile',head.deform_smile),('blink',head.deform_blink)): s=o.shape_key_add(name=k); s.data.foreach_set('co',(W(q+fn(q))+HEAD).astype(np.float32).ravel()); s.value=0
-S=head.strands(v,7600); q=S['p']; rt=S['root']
+S=head.strands(v,12000); q=S['p']; rt=S['root']
 o=rigged('hair',W(q)+HEAD,[tuple(map(int,a)) for a in S['f']],'rigid',M['hair'],uv=np.stack([S['t'],S['kind']/2],1),col=np.concatenate([S['col'],np.ones((len(q),1))],1)); o.shape_key_add(name='Basis'); O.append(o)
 for k,fn in(('smile',head.deform_smile),('blink',head.deform_blink)):
     d=fn(rt); 
@@ -103,7 +103,7 @@ for s,n in((1,'eyeL'),(-1,'eyeR')):
     p=np.where((p[:,1]<0)[:,None],p*(1+.030*np.clip(1-(r/.0070)**2,0,1))[:,None],p); O.append(rigged(n,(p+head.EYE*np.array([s,1,1]))*HS+HEAD,F_,'rigid',M['eye'],uv=np.stack([p[:,0],p[:,2]],1)/head.ER*.5+.5))
 P_=[];Q_=[]
 for sx in(-1,1):
-    bpy.ops.mesh.primitive_torus_add(major_radius=.0064,minor_radius=.0009,major_segments=28,minor_segments=8,location=(sx*.0808,.004,-.0510),rotation=(0,1.57,-sx*.5)); e=bpy.context.object; bpy.ops.object.transform_apply(); n0=sum(map(len,P_)); P_.append(bl.verts(e).astype(float)); Q_+=[tuple(i+n0 for i in a.vertices) for a in e.data.polygons]; bpy.data.objects.remove(e)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.0064,minor_radius=.0009,major_segments=28,minor_segments=8,location=(sx*.0850,.0045,-.0515),rotation=(0,1.57,-sx*.5)); e=bpy.context.object; bpy.ops.object.transform_apply(); n0=sum(map(len,P_)); P_.append(bl.verts(e).astype(float)); Q_+=[tuple(i+n0 for i in a.vertices) for a in e.data.polygons]; bpy.data.objects.remove(e)
 O.append(rigged('ring',np.concatenate(P_)*HS+HEAD,Q_,'rigid',M['metal']))
 # skin of arms and chest
 arms=lambda P: np.maximum(body.forearm(P),-(np.abs(P[0])*AD[0]+P[2]*AD[2]-(SH[0]*AD[0]+SH[2]*AD[2])-.205))
@@ -142,6 +142,8 @@ else:
         if o.name in('hair','armhair'): continue
         for x in O: x.hide_render=x.name=='armhair' or (x.name in('hem','cuff','collar') and x is not o)   # thin trims must not blacken what they cover
         o.data.color_attributes.active_color=o.data.color_attributes['Color']; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.bake(type='AO',target='VERTEX_COLORS')
+    h=next(o for o in O if o.name=='head'); ca=h.data.color_attributes['Color']; n=len(ca.data); c=np.empty(n*4,np.float32); ca.data.foreach_get('color',c); c=c.reshape(-1,4)   # the collar must not leave a hard edge on the chest
+    P=bl.verts(h); vi=np.arange(n) if ca.domain=='POINT' else np.array([l.vertex_index for l in h.data.loops]); w=np.clip((HEAD[2]-.165-P[vi,2])/.03,0,1)[:,None]; c[:,:3]=1-(1-c[:,:3])*(1-.75*w); ca.data.foreach_set('color',c.ravel())
     print('ao',round(time.time()-t0,1)); bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.gltf(filepath=D+'/cache/onur_raw.glb',export_format='GLB',export_yup=True,export_animations=False,export_image_format='NONE',export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_morph=True,export_morph_normal=False,export_skins=True,export_influence_nb=4)
     C,NM,R=head.bake(v,2048); srgb=np.where(C<.0031308,C*12.92,1.055*np.maximum(C,1e-5)**(1/2.4)-.055); bl.saveimg(D+'/cache/head_c.png',srgb); NM=NM.copy(); NM[...,2]=R; bl.saveimg(D+'/cache/head_n.png',NM)
