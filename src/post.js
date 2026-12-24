@@ -35,6 +35,6 @@ export class Post{
     let src=this.main; const D=this.down.uniforms; this.mips.forEach((m,i)=>{ D.t.value=src.texture; D.px.value.set(1/src.width,1/src.height); D.first.value=i?0:1; this.pass(this.down,m); src=m })
     if(L.rays>0){ this.ray.uniforms.t.value=this.mips[1].texture; this.pass(this.ray,this.rays) }
     const U=this.up.uniforms; let t=this.mips[5]; for(let i=4;i>=0;i--){ U.t.value=t.texture; U.b.value=this.mips[i].texture; U.px.value.set(1/t.width,1/t.height); this.pass(this.up,this.ups[i]); t=this.ups[i] }
-    const F=this.fin.uniforms; for(const k in L) F[k].value=L[k]; F.t.value=this.main.texture; F.bl.value=t.texture; F.ry.value=this.rays.texture; F.dp.value=this.main.depthTexture; F.px.value.set(1/this.w*this.h/900,1/this.h*this.h/900); F.nf.value.set(camera.near,camera.far); F.time.value=time%10
+    const F=this.fin.uniforms; const d0=F.dof.value; for(const k in L) F[k].value=L[k]; F.dof.value=Math.abs(L.dof-d0)<.004?L.dof:d0+(L.dof-d0)*.07; F.t.value=this.main.texture; F.bl.value=t.texture; F.ry.value=this.rays.texture; F.dp.value=this.main.depthTexture; F.px.value.set(1/this.w*this.h/900,1/this.h*this.h/900); F.nf.value.set(camera.near,camera.far); F.time.value=time%10
     this.pass(this.fin,null); return info }
 }

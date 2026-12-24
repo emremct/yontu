@@ -1,0 +1,5 @@
+// how smooth is he? every update, compares the speed of hands, feet, head and hips with the frame before; a cut shows up as a jump in m/s
+(()=>{ const G=window.G,o=G.on,B=['handL','handR','footL','footR','head','hips'],V=G.cam.position.constructor; let p=null,v=null,cp=null,cv=null; const J=window.JUMPS=[]; window.LOG=[]; const u=o.update.bind(o); let t=0
+ const rec=(n,a,b)=>{ const j=a.distanceTo(b); if(j>.9) J.push([+t.toFixed(2),n,+j.toFixed(1),o.lay.at(-1).c+(o.act?.n?'/'+o.act.n:''),+o.speed.toFixed(1)]) }
+ o.update=dt=>{ u(dt); if(dt<.004) return; t+=dt; o.root.rotation.y=o.yaw; o.root.updateMatrixWorld(true); const q=B.map(b=>o.bones[b].getWorldPosition(new V())), w=p&&q.map((x,i)=>x.clone().sub(p[i]).divideScalar(dt)); if(w&&v) w.forEach((x,i)=>rec(B[i],x,v[i])); p=q; v=w }
+ setInterval(()=>{ const by={}; J.forEach(j=>{ const k=j[3]+' '+j[1]; by[k]=by[k]||{n:0,max:0,t:j[0]}; by[k].n++; if(j[2]>by[k].max){by[k].max=j[2];by[k].t=j[0]} }); window.LOG=[{t:+t.toFixed(1),m:J.length+' jumps; '+Object.entries(by).sort((a,b)=>b[1].max-a[1].max).slice(0,16).map(([k,x])=>k+' x'+x.n+' max '+x.max+' @'+x.t).join(' | ')}] },500) })()

@@ -14,7 +14,7 @@ if W=='statues':
     from mathutils import Quaternion,Vector
     bl.clean(); bpy.ops.import_scene.gltf(filepath=D+'/cache/onur_raw.glb'); rig=next(o for o in bpy.data.objects if o.type=='ARMATURE'); M=[o for o in bpy.data.objects if o.type=='MESH']
     for o in M:
-        if o.name.startswith(('hair','Ico')): bpy.data.objects.remove(o)
+        if o.name.startswith(('hair','armhair','Ico')): bpy.data.objects.remove(o)
     M=[o for o in bpy.data.objects if o.type=='MESH' and o.vertex_groups]; cj=json.load(open(D+'/clips.json')); B=cj['bones']; raw=np.frombuffer(base64.b64decode(cj['data']),'<i2').astype(float)/32767; K=len(B)*4+3
     def pose(clip,frame,extra={},smile=0):
         c=cj['clips'][clip]; at=c['at']//2; v=raw[at+frame*K:at+(frame+1)*K]

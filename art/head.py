@@ -38,7 +38,7 @@ def bvol(ax,y,z):
 def brushes(ax,z):
     B=0
     def b(mm,*a): nonlocal B; B=B+mm*.001*G2(ax,z,*a)
-    b(3.6,.0270,.0215,.0200,.0070,.04); b(1.6,.0100,.0260,.010,.008); b(-1.6,0,.0150,.009,.007)     # brow bone, glabella, nasion
+    b(3.8,.0270,.0218,.0200,.0070,.02); b(1.6,.0100,.0260,.010,.008); b(-1.6,0,.0150,.009,.007)     # brow bone, glabella, nasion
     b(-2.2,.0310,.0160,.0150,.0040,.05); b(-3.8,.0150,.0085,.0055,.0095)                             # orbit
     b(-.8,.0240,-.0085,.0100,.0040,-.35); b(.7,.0300,-.0040,.012,.003)                              # tear trough, lower lid bag
     b(2.6,.0500,-.0160,.0140,.0100,-.25); b(2.6,.0350,-.0280,.0150,.0130)                            # cheekbone, cheek
@@ -60,7 +60,7 @@ def hairline(ax,y):
 def scalp(ax,y,z):
     side=st(-.052,-.038,y+.10*np.clip(z-.030,0,1)*0)*st(-.012,.012,z-(-.004+.0*y)+.078*st(.008,.034,y)); top=st(.012,-.030,z-hairline(ax,y)); return np.clip(side*top,0,1)
 def build(h=.0011):
-    v=Vol((-.100,-.135,-.205),(.100,.130,.140),h); P=v.P; X,Y,Z=P; AX=np.abs(X); M=(AX,Y,Z)
+    v=Vol((-.142,-.175,-.300),(.142,.140,.140),h); P=v.P; X,Y,Z=P; AX=np.abs(X); M=(AX,Y,Z)
     v.add(ell(P,(0,.011,.040),(.0765,.1000,.0835))); v.add(ell(P,(0,.040,.012),(.066,.078,.070)),.02)
     zq=Z-.46*np.maximum(Y+.074,0); W=sm(zq,W_); f=sm(Z,FY); yc=-.012-.020*np.clip((-.066-Z)/.045,0,1)
     dep=np.where(Y<yc,yc-f,.072); n=2.18; r=((AX/W)**n+(np.abs(Y-yc)/np.maximum(dep,.01))**n)**(1/n); d=(r-1)*W; d=-smin(-d,zq+.109,.014); d=-smin(-d,-(Z-.098),.046)
@@ -81,11 +81,11 @@ def build(h=.0011):
     v.d=(v.d+(.0010*np.exp(-((ez-top-.0032+.0009*a**2)/.0008)**2)*np.clip((1.1-np.abs(a))*5,0,1)*(rr<ER+.005)*(ey<0))).astype(F)
     v.sub(rr-(ER+.00015),0); v.add(ell((ex,ey,ez),(-.0134,-.0068,-.0010),(.0019,.0022,.0014)),.0006)
     # neck, adam's apple, the long muscles
-    v.add(ecap(P,(0,.020,-.05),(0,.030,-.24),.0540,.0600,1.0),.022); v.add(cap(M,(.052,.028,-.045),(.013,-.014,-.196),.0085,.0085),.022); v.add(ell(P,(0,-.030,-.138),(.010,.012,.014)),.016)
+    v.add(ecap(P,(0,.020,-.05),(0,.030,-.26),.0640,.0740,1.0),.026); v.add(cap(M,(.056,.028,-.045),(.014,-.020,-.196),.0088,.0085),.022); v.add(ell(P,(0,-.030,-.138),(.010,.012,.014)),.016)
     sk=v.d.copy(); bd=beard(AX,Y,Z)*np.clip((.040-Y)/.02,0,1); v.d=(v.d-bvol(AX,Y,Z)*st(0,.8,bd)*st(.022,.010,sk)).astype(F); v.skin=sk
-    import body; v.add((np.maximum(body.torso((X,Y+body.HEAD[1],Z+body.HEAD[2])),Z+.140)).astype(F)*np.ones(v.shape,F),.022); v.d=np.maximum(v.d,-(Z+.200)); return v
+    import body; v.add((body.torso((X*body.HS,Y*body.HS+body.HEAD[1],Z*body.HS+body.HEAD[2]))/body.HS+.014*np.clip((-.225-Z)/.045,0,1)+.024*np.clip((AX-.098)/.03,0,1)*st(-.205,-.245,Z)+.085*st(-.225,-.085,Z)).astype(F)*np.ones(v.shape,F),.040); v.d=np.maximum(v.d,-(Z+.290)); return v
 # ---- uv: cylindrical, denser at the front
-Z0,Z1,Y0=-.205,.130,.010
+Z0,Z1,Y0=-.293,.130,.010
 def uvof(p):
     th=np.arctan2(p[:,0],-(p[:,1]-Y0))/np.pi; return np.stack([.5+.5*np.sign(th)*(1-(1-np.abs(th))**1.8),(p[:,2]-Z0)/(Z1-Z0)],1)
 def surface(v,n=640):
@@ -98,9 +98,9 @@ def surface(v,n=640):
 def up(a,n):
     m=a.shape[0]; c=np.clip((np.arange(n)+.5)/n*m-.5,0,m-1.001); i=c.astype(int); f=(c-i).astype(np.float32); a=a.astype(np.float32); sh=[1]*(a.ndim)
     s0=list(sh); s0[0]=n; a=a[i]*(1-f.reshape(s0))+a[i+1]*f.reshape(s0); s1=list(sh); s1[1]=n; return a[:,i]*(1-f.reshape(s1))+a[:,i+1]*f.reshape(s1)
-BASE=np.array([.660,.360,.262])
+BASE=np.array([.640,.392,.300])
 def brow(ax,z):
-    t=(ax-.0105)/.0465; c=np.clip(t,0,1); bz=.0212+.0026*np.sin(c**1.2*2.70)-.0044*c**2.4-.0020*(1-c)**3; hw=.0052*(1-.66*np.clip((c-.40)/.60,0,1))*np.clip(.70+c*1.6,0,1)
+    t=(ax-.0105)/.0465; c=np.clip(t,0,1); bz=.0216+.0024*np.sin(c**1.2*2.70)-.0044*c**2.4-.0020*(1-c)**3; hw=.0063*(1-.66*np.clip((c-.40)/.60,0,1))*np.clip(.70+c*1.6,0,1)
     e=np.abs(z-bz)/np.maximum(hw,1e-4); return np.clip(1.25-1.05*e,0,1)*np.clip(t*3.2+.10,0,1)*np.clip((1-t)*7,0,1),bz,hw
 def paint(p):
     """per texel: albedo (linear), height (m), roughness"""
@@ -109,7 +109,7 @@ def paint(p):
         nonlocal col; w=np.clip(w,0,1)[:,None]; col=col*(1-w)+np.array(c)*w
     lo=fbm(x*70+9,y*70+9,z*70+9,3); mi=fbm(x*330+3,y*330+1,z*330+7,3); hi=noise(x*1500,y*1500,z*1500); po=noise(x*2300+5,y*2300,z*2300+3); fi=noise(x*4200,y*4200+9,z*4200)
     # fair skin that reddens in the sun: forehead, nose, cheeks
-    mix([.635,.235,.180],.80*G2(ax,z,0,.062,.075,.046)*fr); mix([.620,.185,.145],.50*G2(ax,z,.038,-.024,.024,.020)*fr); mix([.600,.180,.140],.62*G2(ax,z,0,-.024,.0165,.0190)*fr)
+    mix([.630,.310,.235],.55*G2(ax,z,0,.062,.075,.046)*fr); mix([.610,.255,.200],.50*G2(ax,z,.038,-.024,.024,.020)*fr); mix([.600,.250,.195],.55*G2(ax,z,0,-.024,.0165,.0190)*fr)
     mix([.500,.275,.215],.55*G2(ax,z,.031,.0165,.017,.0058)*fr); mix([.440,.235,.200],.70*G2(ax,z,.0280,-.0045,.0150,.0056,-.15)*fr); mix([.42,.215,.17],.60*G2(ax,z,.0165,.0075,.0045,.0080)*fr)
     mix([.45,.20,.16],.6*G2(ax,z,.0205,-.0325,.0018,.0056)*fr); mix([.10,.035,.028],.95*G2(ax,z,.0078,-.0405,.0040,.0026)*(y<-.090))
     mix([.60,.27,.21],.55*st(.062,.074,ax)*st(-.05,-.03,z)*st(.03,.01,z)*(y>-.008)*(y<.04))                     # ears
@@ -132,7 +132,8 @@ def paint(p):
     fz=st(.060,.10,z)*(1-sc); mix([.20,.12,.09],.16*fz*(stub>.66))                                                # the faint shadow on the crown
     # beard: dark root layer with combed strokes, thinner towards the cheek
     bd=beard(ax,y,z+.004*(noise(x*420,y*420,z*200)-.5)); fl=x*3000+90*(z*7.)*np.sign(x)*np.clip(ax*22,0,1)+6*noise(x*220,y*220,z*70); s1=np.abs(np.sin(fl)); s2=noise(x*2600,y*2600,z*420); dens=np.clip(bd*1.35-.35*(1-bd)*(s2>.5),0,1)
-    mix([.016,.010,.008],np.clip(dens*(.66+.42*s2),0,.98)); mix([.070,.040,.027],.30*bd*(s1>.86)*s2); H+=.00055*bd*(s1*.6+s2*.7); R=R*(1-bd)+bd*.62
+    mix([.016,.010,.008],np.clip(dens*(.88+.20*s2),0,.98)); mix([.045,.029,.022],.30*bd*(s1>.86)*s2); H+=.00055*bd*(s1*.6+s2*.7); R=R*(1-bd)+bd*.62
+    mix([.016,.010,.008],.92*np.exp(-((z+.113)/.008)**2)*np.clip(bd*2.5,0,1)*(y<-.02))
     mix(BASE*.96,np.clip((-.125-z)/.03,0,1)*.55*(1-bd)); return np.clip(col,.002,1),H,np.clip(R,.2,.9)
 def bake(v,N=2048):
     P=up(surface(v),N); cols=[];hs=[];rs=[]
@@ -154,13 +155,13 @@ def strands(v,nb=9000,seed=4):
     # beard
     th=r.uniform(-1.75,1.75,90000); z=r.uniform(-.150,-.002,90000); c=np.stack([np.sin(th)*.085,Y0-np.cos(th)*.12,z],1); s0=np.zeros(len(c)); q=c.copy(); ax=np.array([0,Y0,0]); dr=(np.stack([np.sin(th),-np.cos(th),0*th],1)); rad=np.full(len(th),.150)
     for _ in range(50): p=np.stack([dr[:,0]*rad,Y0+dr[:,1]*rad,z],1); rad-=np.clip(v.sample(p)*.8,-.002,.01)
-    p=np.stack([dr[:,0]*rad,Y0+dr[:,1]*rad,z],1); bd=beard(np.abs(p[:,0]),p[:,1],p[:,2]); ok=np.nonzero(r.random(len(p))<(p[:,2]>-.128)*((p[:,1]>-.080)|(p[:,2]>-.114))*(np.abs(v.sample(p))<.001)*bd**1.5*np.where(np.abs(th)<.9,1,.6))[0][:nb]; p=p[ok]; bd=bd[ok]; p,nm=project(v,p,3); n=len(p); x,y,z=p.T; axx=np.abs(x)
+    p=np.stack([dr[:,0]*rad,Y0+dr[:,1]*rad,z],1); bd=beard(np.abs(p[:,0]),p[:,1],p[:,2]); ok=np.nonzero(r.random(len(p))<(p[:,2]>-.128)*((p[:,1]>-.080)|(p[:,2]>-.121))*(np.abs(v.sample(p))<.001)*bd**1.5*np.where(np.abs(th)<.9,1,.6)*(1+2.5*np.exp(-((p[:,2]+.113)/.008)**2)))[0][:nb]; p=p[ok]; bd=bd[ok]; p,nm=project(v,p,3); n=len(p); x,y,z=p.T; axx=np.abs(x)
     mus=G2(axx,z,.010,-.052,.022,.008); chin=st(-.070,-.100,z); L=(.0055+.0100*chin*st(.075,.02,axx)+.0055*mus)*r.uniform(.65,1.35,n)*(.45+.55*bd)
     d=np.stack([np.sign(x)*(.10+.75*mus)+x*2.0*(1-chin),-.18-.25*chin,-1.0+.25*mus],1)+r.normal(0,.24,(n,3)); d=d-nm*np.sum(d*nm,1,keepdims=True)*.9+nm*.34; d/=np.linalg.norm(d,axis=1,keepdims=True); k=4; q=p-nm*.0009; pts=[]; cur=r.normal(0,.30,(n,3))
     for i in range(k): pts.append(q.copy()); d=d+cur*.35+np.array([0,0,-.12]); d/=np.linalg.norm(d,axis=1,keepdims=True); q=q+d*(L/(k-1))[:,None]
-    pt=np.stack(pts,1); sd=np.cross(pt[:,-1]-pt[:,0],nm); sd/=np.maximum(np.linalg.norm(sd,axis=1,keepdims=True),1e-9); g=r.random(n)[:,None]; col=np.array([.014,.009,.0075])*(1-g**5)+np.array([.110,.060,.038])*g**5; put(pt,np.linspace(1,.2,k)[None]*r.uniform(.00015,.00024,n)[:,None],sd,nm,col,0)
+    pt=np.stack(pts,1); sd=np.cross(pt[:,-1]-pt[:,0],nm); sd/=np.maximum(np.linalg.norm(sd,axis=1,keepdims=True),1e-9); g=r.random(n)[:,None]; col=np.array([.014,.009,.0075])*(1-g**5)+np.array([.060,.038,.028])*g**5; put(pt,np.linspace(1,.2,k)[None]*r.uniform(.00015,.00024,n)[:,None],sd,nm,col,0)
     for s in(-1,1):
-        x=r.uniform(.0095,.0580,6000); z=r.uniform(.010,.034,6000); b,bz,hw=brow(x,z); ok=r.random(6000)<b*.55; x,z,bz=x[ok],z[ok],bz[ok]; n=len(x); c=np.clip((x-.0105)/.0465,0,1); a=1.15*(1-c)**2.2+.08-.55*c+r.normal(0,.17,n)-(z-bz)*70; L=r.uniform(.0060,.0098,n)*(1-.25*c); k=4; pts=[]; px,pz=x.copy(),z.copy()
+        x=r.uniform(.0095,.0580,6000); z=r.uniform(.009,.036,6000); b,bz,hw=brow(x,z); ok=r.random(6000)<b*.72; x,z,bz=x[ok],z[ok],bz[ok]; n=len(x); c=np.clip((x-.0105)/.0465,0,1); a=1.15*(1-c)**2.2+.08-.55*c+r.normal(0,.17,n)-(z-bz)*70; L=r.uniform(.0060,.0098,n)*(1-.25*c); k=4; pts=[]; px,pz=x.copy(),z.copy()
         def fy(x,z):
             y=np.full(len(x),-.132)
             for _ in range(50): y=y+np.clip(v.sample(np.stack([x,y,z],1))*.8,0,.01)

@@ -39,7 +39,7 @@ export const life=()=>({uSph:{value:Array.from({length:6},()=>new THREE.Vector4(
 const FIELD=`uniform vec4 uSph[6];uniform float uAll,uGlow,uDust,uCrack,uWarm;uniform vec2 uGaze;varying vec3 vR;varying vec3 vRN;
 float alive(vec3 p,out float edge){float d=1e3;for(int i=0;i<6;i++)if(uSph[i].w>0.)d=min(d,distance(p,uSph[i].xyz)-uSph[i].w);d=min(d,distance(p,vec3(0.,1.35,0.))-uAll*1.75+.0);float n=texture2D(noiseT,p.xy*1.9+p.z*1.3).g-.5+(texture2D(noiseT,p.zy*7.+p.x*5.).g-.5)*.35;d+=n*.16;edge=exp(-abs(d)*70.);return smoothstep(.006,-.006,d);}`
 export function flesh(kind,L,maps={}){ const S={head:{r:.5},skin:{r:.52},hair:{r:.62},tee:{r:.95},pants:{r:.92},shoe:{r:.6},sole:{r:.7},eye:{r:.04},metal:{r:.18,metal:1}}[kind]
-  const C={head:[.6,.33,.25],skin:[.635,.352,.258],hair:[1,1,1],tee:[.80,.785,.755],pants:[.040,.043,.052],shoe:[.62,.60,.56],sole:[.70,.68,.64],eye:[.5,.46,.44],metal:[.86,.84,.80]}[kind]
+  const C={head:[.6,.33,.25],skin:[.625,.385,.292],hair:[1,1,1],tee:[.80,.785,.755],pants:[.088,.088,.094],shoe:[.030,.030,.034],sole:[.70,.68,.64],eye:[.5,.46,.44],metal:[.86,.84,.80]}[kind]
   const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:S.r,metalness:0,vertexColors:true,side:kind=='hair'||kind=='tee'||kind=='pants'?THREE.DoubleSide:THREE.FrontSide}); m.name='on_'+kind; if(kind=='tee'||kind=='pants'){ m.sheen=.6; m.sheenRoughness=.6; m.sheenColor=new THREE.Color(kind=='tee'?0x8a8378:0x20242c) }
   const own={hC:{value:maps.c||null},hN:{value:maps.n||null}}
   m.onBeforeCompile=s=>{ uni(s); Object.assign(s.uniforms,L,own)
@@ -47,11 +47,12 @@ export function flesh(kind,L,maps={}){ const S={head:{r:.5},skin:{r:.52},hair:{r
     const head=kind=='head', skin=head||kind=='skin', cloth=kind=='tee'||kind=='pants'
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec2 vH;uniform sampler2D hC,hN;${TRI}${FIELD}float gA,gE,gSkin=0.,gAO=1.;vec3 gHN;`)
     .replace('#include <color_fragment>',`gA=alive(vR,gE);gSkin=${skin?'gA':'0.'};
-      ${kind=='hair'?`if(gA<.5)discard;vec3 hum=vColor.rgb*.72;gAO=.35+.65*vH.x;`:`gAO=vColor.r;vec3 hum=vec3(${C.join(',')});`}
+      ${kind=='hair'?`if(gA<.5)discard;vec3 hum=vColor.rgb*vec3(.60,.62,.66);gAO=.35+.65*vH.x;`:`gAO=vColor.r;vec3 hum=vec3(${C.join(',')});`}
       ${head?`hum=texture2D(hC,vH).rgb;gHN=texture2D(hN,vH).rgb;`:''}
-      ${kind=='skin'?`float m1=texture2D(noiseT,vR.xy*9.+vR.z*5.).r,m2=texture2D(noiseT,vR.zy*31.+vR.x*17.).g;hum*=.86+.28*m1;hum=mix(hum,vec3(.60,.22,.16),.22*smoothstep(.52,.70,m2));`:''}
+      ${kind=='skin'?`float m1=texture2D(noiseT,vR.xy*9.+vR.z*5.).r,m2=texture2D(noiseT,vR.zy*31.+vR.x*17.).g;hum*=.86+.28*m1;hum=mix(hum,vec3(.60,.27,.21),.20*smoothstep(.52,.70,m2));`:''}
       ${cloth?`vec3 kn=texture2D(knit,vH*${kind=='tee'?'9.':'7.'}).rgb;hum*=${kind=='tee'?'.94+.10*kn.x':'.70+.6*kn.b'};hum*=.92+.16*texture2D(noiseT,vH*3.).r;`:''}
-      ${kind=='eye'?`vec2 e=(vH-.5)*2.-uGaze;float er=length(e);float ea=atan(e.y,e.x);float fi=texture2D(noiseT,vec2(ea*1.9,er*.35)).b;float iris=smoothstep(.425,.395,er);vec3 ir=mix(vec3(.040,.016,.007),vec3(.135,.058,.022),smoothstep(.14,.32,er)*fi*1.35);ir*=1.-.75*smoothstep(.31,.41,er);ir*=smoothstep(.150,.178,er);float vein=texture2D(noiseT,vH*1.7).b;hum=mix(vec3(.40,.345,.315)*(1.-.14*vein),ir,iris);hum=mix(hum,vec3(.55,.24,.20),smoothstep(.52,.92,abs(vH.x-.5)*2.)*.75);gAO=smoothstep(.40,-.12,(vH.y-.5)*2.)*.78+.22;`:''}
+      ${kind=='pants'?`{vec2 lq=vec2(abs(vR.x)-.106,vR.z-.002);float lr=max(length(lq),.03),pxs=length(fwidth(vR))*.7+.0002;float d=abs(fract(atan(lq.y,lq.x)*4.13803+.5)-.5)*lr*.24166;float ln=smoothstep(.0011+pxs,max(.0011-pxs,0.),d)*min(1.,.0026/pxs);hum=mix(hum,vec3(.50,.49,.46),.62*ln*(.75+.5*texture2D(noiseT,vR.xy*14.).b));}`:''}
+      ${kind=='eye'?`vec2 e=(vH-.5)*2.-uGaze;float er=length(e);float ea=atan(e.y,e.x);float fi=texture2D(noiseT,vec2(ea*1.9,er*.35)).b;float iris=smoothstep(.425,.395,er);vec3 ir=mix(vec3(.026,.012,.006),vec3(.082,.036,.016),smoothstep(.14,.32,er)*fi*1.35);ir*=1.-.75*smoothstep(.31,.41,er);ir*=smoothstep(.150,.178,er);float vein=texture2D(noiseT,vH*1.7).b;hum=mix(vec3(.40,.345,.315)*(1.-.14*vein),ir,iris);hum=mix(hum,vec3(.55,.24,.20),smoothstep(.52,.92,abs(vH.x-.5)*2.)*.75);gAO=smoothstep(.40,-.12,(vH.y-.5)*2.)*.78+.22;`:''}
       vec3 W3=triW(normalize(vRN));vec3 st=triC(marbleC,vR*1.15,W3);st=st*vec3(.80,.785,.755)*1.08;
       ${head?`float gv=dot(hum,vec3(.33));st*=mix(1.,.55+.9*smoothstep(.0,.22,gv),.42);`:''}
       ${kind=='eye'?`float er2=length((vH-.5)*2.);st*=1.-.45*smoothstep(.36,.40,er2)*smoothstep(.45,.41,er2)-.6*smoothstep(.155,.13,er2);`:''}
