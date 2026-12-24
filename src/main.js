@@ -1,7 +1,10 @@
 import * as THREE from 'three'
 import {Post} from './post.js'; import {U} from './mats.js'; import {tex,prog} from './load.js'; import {Onur} from './onur.js'; import {ui,touch} from './ui.js'; import {Dust,ease} from './fx.js'; import {audio} from './audio.js'
+// soft shadows with an ordinary depth texture: comparison samplers are not dependable on every phone
+{ const K=THREE.ShaderChunk, k='shadowmap_pars_fragment', i=K[k].lastIndexOf('float getShadow( sampler2D shadowMap'), h=K[k].slice(0,i), b=K[k].slice(i), x=b.indexOf('float depth = textureLod'), y=b.indexOf('#endif',b.indexOf('shadow = step( shadowCoord.z, depth )'))+6
+  K[k]=h+b.slice(0,x)+`float ph=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 tx=shadowRadius/shadowMapSize;shadow=0.;for(int i=0;i<10;i++){float f=float(i)+.5;float q=sqrt(f/10.)*1.25;float an=f*2.39996+ph;shadow+=step(shadowCoord.z,textureLod(shadowMap,shadowCoord.xy+vec2(cos(an),sin(an))*q*tx,0.).r);}shadow*=.1;vec2 eg=smoothstep(vec2(.5),vec2(.46),abs(shadowCoord.xy-.5));shadow=mix(1.,shadow,eg.x*eg.y);`+b.slice(y) }
 const Q=new URLSearchParams(location.search), V=THREE.Vector3, cv=document.getElementById('c'), store={get:k=>{try{return localStorage.getItem('yontu.'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('yontu.'+k,v)}catch{}}}
-const r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false}); r.shadowMap.enabled=true; r.info.autoReset=false
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false}); r.shadowMap.enabled=true; r.shadowMap.type=THREE.BasicShadowMap; r.info.autoReset=false
 export const G={r,scene:null,cam:new THREE.PerspectiveCamera(50,1,.08,900),t:0,time:0,q:{hi:(store.get('gfx')??'1')!='0',msaa:4,dof:1,scale:1},keep:JSON.parse(store.get('keep')||'[]'),store,busy:true,paused:false,Q}
 G.post=new Post(r,G.q)
 // ---- size and adaptive resolution

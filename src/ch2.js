@@ -4,7 +4,7 @@ import {baked,pieceMat,waterMat,shardMat,U} from './mats.js'; import {glb,tex,fl
 const V=THREE.Vector3
 // square centre z, half size, exact spot, figure centre, scale of view, where the finished figure comes to rest
 const P=[{n:'boat',z:-12,h:2.35,s:[1.15,-13.0],c:[-3.4,4.3,-31],r:3.7,rest:[-5.6,.42,-29],k:[.36,1.75],rot:[0,.12,0],say:'p0'},
- {n:'hand',z:-31,h:2.35,s:[-1.3,-30.2],c:[3.6,5.0,-50],r:4.1,rest:[6.2,2.1,-48.5],k:[.36,1.7],rot:[0,-.5,2.45],say:'p1'},
+ {n:'hand',z:-31,h:2.35,s:[-1.3,-30.2],c:[3.6,5.0,-50],r:4.1,rest:[8.2,2.1,-49],k:[.36,1.7],rot:[0,-.5,2.45],say:'p1'},
  {n:'face',z:-50,h:2.95,s:[1.4,-51.4],c:[0,5.6,-68],r:4.0,rest:[0,2.6,-67],k:[.34,1.10],rot:[0,0,0],say:'p2b'}]
 export default class{ constructor(G){ this.G=G; this.surface='stone'; this.i=0; this.hold=0 }
   async load(){ const G=this.G,S=G.scene; const [room,lm,pc]=await Promise.all([glb('ocak'),tex('ocak_lm',{rep:false,an:8}),glb('pieces')])
